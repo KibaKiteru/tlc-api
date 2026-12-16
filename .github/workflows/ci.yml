@@ -27,3 +27,31 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: pytest --cov=app
+  audits:
+    needs: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
+  build:
+    needs: audits
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Read version from pyproject.toml
+        id: version
+        run: echo "value=$(grep -m1 '^version' pyproject.toml | cut -d '"' -f2)" >> "$GITHUB_OUTPUT"
+      - run: |
+          docker build \
+            -t ghcr.io/kibakiteru/tlc-api:${{ steps.version.outputs.value }} \
+            .
