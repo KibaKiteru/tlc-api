@@ -8,7 +8,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      directory: "/"
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
