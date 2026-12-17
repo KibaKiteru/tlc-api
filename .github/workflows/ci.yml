@@ -33,7 +33,14 @@ jobs:
           python-version: ${{matrix.python-version}}
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - run: pytest --cov=app --cov-fail-under=80
+      - run: pytest --cov=app --cov-report=term --cov-report=xml --junitxml=rapport-tests.xml --cov-fail-under=80
+      - uses: actions/upload-artifact@v6
+        with:
+          name: rapports-python-${{matrix.python-version}}
+          path: |
+            rapport-tests.xml
+            coverage.xml
+        if: always()
   audits:
     needs: lint
     runs-on: ubuntu-22.04
