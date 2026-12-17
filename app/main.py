@@ -56,3 +56,15 @@ def quote(req: QuoteRequest) -> dict:
         "monthly_total": q.monthly_total,
         "yearly_total": q.yearly_total,
     }
+
+@app.get("/api/promos")
+def list_promos() -> list[dict]:
+    return [
+        {
+            "code": code,
+            "rate": promo["rate"],
+            "plans": list(promo["plans"]),
+            "min_seats": promo["min_seats"],
+        }
+        for code, promo in PROMO_CODES.items()
+    ]
