@@ -6,7 +6,7 @@ import sys
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from app.pricing import PLANS, QuoteError, compute_quote
+from app.pricing import PLANS, PROMO_CODES, QuoteError, compute_quote
 
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 APP_ENV = os.environ.get("APP_ENV", "local")
@@ -56,3 +56,16 @@ def quote(req: QuoteRequest) -> dict:
         "monthly_total": q.monthly_total,
         "yearly_total": q.yearly_total,
     }
+
+
+@app.get("/api/promos")
+def list_promos() -> list[dict]:
+    return [
+        {
+            "code": code,
+            "rate": promo["rate"],
+            "plans": list(promo["plans"]),
+            "min_seats": promo["min_seats"],
+        }
+        for code, promo in PROMO_CODES.items()
+    ]
