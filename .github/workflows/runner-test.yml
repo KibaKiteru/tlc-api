@@ -1,19 +1,10 @@
-name: Test de l'exécuteur
+name: Runner-Test
 
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
+on: workflow_dispatch
 jobs:
-  verifier:
-    runs-on: [self-hosted, tlc]
-    defaults:
-      run:
-        shell: bash
+  test:
+    runs-on: self-hosted
     steps:
-      - run: echo "Exécuteur $RUNNER_NAME sur $RUNNER_OS, dossier $RUNNER_WORKSPACE"
+      - uses: actions/checkout@v4
+      - run: uname -a
       - run: docker version
-      - run: docker compose version
-      - run: curl --version | head -1
