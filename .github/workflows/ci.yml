@@ -106,9 +106,40 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
-  test-runner:
-    runs-on: self-hosted
+  deploy-staging:
+    name: Déploiement staging
+    needs: release
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, tlc]
+    environment:
+      name: staging
+      url: http://localhost:8081/docs
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - run: uname -a
-      - run: docker version
+      - uses: actions/checkout@v6
+      - name: Connexion au registre
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+      - name: Mise à jour du service
+        env:
+          IMAGE: ${{ needs.release.outputs.image }}
+          IMAGE_TAG: ${{ needs.release.outputs.image_tag }}
+        run: |
+          docker compose -f compose.staging.yml pull
+          docker compose -f compose.staging.yml up -d --remove-orphans
+      - name: Test de fumée
+        run: |
+          for _ in $(seq 1 15); do
+            curl -fsS http://localhost:8081/health > health.json && break
+            sleep 2
+          done
+          cat health.json
+          deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
+          [[ "$deployed" == "${{ needs.release.outputs.image_tag }}" ]]
