@@ -18,6 +18,6 @@ RUN python -m pip uninstall -y pip \
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY app/ ./app/
-USER app
+USER tlc
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
