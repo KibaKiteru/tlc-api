@@ -106,3 +106,9 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
+  test-runner:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -a
+      - run: docker version
