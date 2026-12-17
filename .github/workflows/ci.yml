@@ -21,13 +21,13 @@ jobs:
   test:
     needs: lint
     runs-on: ubuntu-22.04
+    name: Test Python ${{matrix.python-version}}
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v6
-      - name: Test Python ${{matrix.python-version}}
       - uses: actions/setup-python@v6
         with:
           python-version: ${{matrix.python-version}}
