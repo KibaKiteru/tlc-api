@@ -40,6 +40,7 @@ jobs:
           path: |
             rapport-tests.xml
             coverage.xml
+          retention-days: 5
         if: always()
   audits:
     needs: lint
