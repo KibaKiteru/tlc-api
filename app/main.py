@@ -57,6 +57,7 @@ def quote(req: QuoteRequest) -> dict:
         "yearly_total": q.yearly_total,
     }
 
+
 @app.get("/api/promos")
 def list_promos() -> list[dict]:
     return [

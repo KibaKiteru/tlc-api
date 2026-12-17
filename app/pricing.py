@@ -54,6 +54,7 @@ def compute_quote(plan_code: str, seats: int, billing: str = "monthly") -> Quote
         yearly = round(yearly * (1 - YEARLY_DISCOUNT), 2)
     return Quote(plan=plan_code, seats=seats, billing=billing, monthly_total=monthly, yearly_total=yearly)
 
+
 def apply_promo(quote: Quote, code: str | None) -> Quote:
     """Applique un code promotionnel à un devis annuel.
 
